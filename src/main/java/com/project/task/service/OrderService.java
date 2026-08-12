@@ -10,6 +10,7 @@ import org.springframework.web.client.RestTemplate;
 import com.project.task.dto.OrderResponseDto;
 import com.project.task.dto.UserDto;
 import com.project.task.entity.Order;
+import com.project.task.exception.ResourceNotFoundException;
 
 @Service
 public class OrderService {
@@ -18,8 +19,8 @@ public class OrderService {
 	private Map<Long, Order> orderMap = new HashMap<>();
 	private RestTemplate restTemplate;
 	
-//	@Value("${user.service.base-url}")
-//	private String userServiceBaseUrl;
+	@Value("${user.service.base-url}")
+	private String userServiceBaseUrl;
 	
 	public OrderService(RestTemplate restTemplate) {
 		this.restTemplate = restTemplate;
@@ -38,13 +39,14 @@ public class OrderService {
 		
 		Order order = orderMap.get(orderId);
 		 if(order == null) {
-			 return null;
+			 
+			 throw new ResourceNotFoundException("Order not found with id: " + orderId);
 		 }
 		 
 		 
-		 String userServiceUrl = "http://localhost:9090/task/user/" + order.getUserId();
+		// String userServiceUrl = "http://localhost:9090/task/user/" + order.getUserId();
 		 
-		// String userServiceUrl = userServiceBaseUrl + "/task/user/" + order.getUserId();
+		 String userServiceUrl = userServiceBaseUrl + "/task/user/" + order.getUserId();
 		 UserDto userDto = restTemplate.getForObject(userServiceUrl, UserDto.class);
 		 
 		 
